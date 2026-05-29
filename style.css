@@ -92,6 +92,44 @@ body {
   font-size: 14px;
 }
 
+/* 상태별 필터 탭 영역 */
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #f2edff;
+}
+
+/* 필터 버튼 기본 스타일 */
+.filter-button {
+  flex: 1;
+  height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: #672be0;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 현재 선택된 필터 버튼 */
+.filter-button.active {
+  background: #672be0;
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(103, 43, 224, 0.22);
+}
+
+.filter-button:hover {
+  background: rgba(103, 43, 224, 0.1);
+}
+
+.filter-button.active:hover {
+  background: #672be0;
+}
+
 /* Todo 목록 */
 .todo-list {
   list-style: none;
@@ -163,6 +201,10 @@ body {
 
   .add-button {
     width: 100%;
+  }
+
+  .filter-tabs {
+    flex-direction: column;
   }
 
   .todo-item {

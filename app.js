@@ -4,15 +4,54 @@ const todoInput = document.getElementById("todoInput");
 const messageText = document.getElementById("messageText");
 const todoList = document.getElementById("todoList");
 
+// 상태별 필터 버튼들을 가져온다.
+const filterButtons = document.querySelectorAll(".filter-button");
+
 // Todo 데이터를 저장할 배열
 let todos = [];
 
+// 현재 선택된 필터 상태를 저장한다.
+// all: 전체, active: 진행 중, completed: 완료
+let currentFilter = "all";
+
+// 현재 필터 상태에 맞는 Todo만 반환하는 함수
+function getFilteredTodos() {
+  if (currentFilter === "active") {
+    return todos.filter(function (todo) {
+      return !todo.isCompleted;
+    });
+  }
+
+  if (currentFilter === "completed") {
+    return todos.filter(function (todo) {
+      return todo.isCompleted;
+    });
+  }
+
+  return todos;
+}
+
+// 현재 선택된 필터 버튼에 active 클래스를 적용하는 함수
+function updateActiveFilterButton() {
+  filterButtons.forEach(function (button) {
+    const buttonFilter = button.dataset.filter;
+
+    if (buttonFilter === currentFilter) {
+      button.classList.add("active");
+    } else {
+      button.classList.remove("active");
+    }
+  });
+}
+
 // Todo를 화면에 다시 그리는 함수
 function renderTodos() {
-  // 기존 목록을 비운 뒤 현재 todos 배열 기준으로 다시 만든다.
+  // 기존 목록을 비운 뒤 현재 필터에 맞는 Todo 기준으로 다시 만든다.
   todoList.innerHTML = "";
 
-  todos.forEach(function (todo) {
+  const filteredTodos = getFilteredTodos();
+
+  filteredTodos.forEach(function (todo) {
     const todoItem = document.createElement("li");
     todoItem.className = "todo-item";
 
@@ -56,6 +95,9 @@ function renderTodos() {
     todoItem.append(todoText, buttonContainer);
     todoList.appendChild(todoItem);
   });
+
+  // 화면을 다시 그릴 때 현재 필터 버튼 스타일도 함께 갱신한다.
+  updateActiveFilterButton();
 }
 
 // 안내 메시지를 표시하는 함수
@@ -130,6 +172,12 @@ function deleteTodo(todoId) {
   renderTodos();
 }
 
+// 필터 상태를 변경하는 함수
+function changeTodoFilter(selectedFilter) {
+  currentFilter = selectedFilter;
+  renderTodos();
+}
+
 // 폼 제출 시 Todo를 추가한다.
 todoForm.addEventListener("submit", function (event) {
   event.preventDefault();
@@ -148,6 +196,14 @@ todoForm.addEventListener("submit", function (event) {
   todoInput.value = "";
   showMessage("");
   todoInput.focus();
+});
+
+// 각 필터 버튼을 클릭하면 해당 상태의 Todo만 보이도록 변경한다.
+filterButtons.forEach(function (button) {
+  button.addEventListener("click", function () {
+    const selectedFilter = button.dataset.filter;
+    changeTodoFilter(selectedFilter);
+  });
 });
 
 // 초기 화면을 렌더링한다.

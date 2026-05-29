@@ -27,6 +27,33 @@
 
         <p id="messageText" class="message-text"></p>
 
+        <div class="filter-tabs" aria-label="Todo 상태 필터">
+          <button
+            id="allFilterButton"
+            class="filter-button active"
+            type="button"
+            data-filter="all"
+          >
+            전체
+          </button>
+          <button
+            id="activeFilterButton"
+            class="filter-button"
+            type="button"
+            data-filter="active"
+          >
+            진행 중
+          </button>
+          <button
+            id="completedFilterButton"
+            class="filter-button"
+            type="button"
+            data-filter="completed"
+          >
+            완료
+          </button>
+        </div>
+
         <ul id="todoList" class="todo-list"></ul>
       </section>
     </main>
