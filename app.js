@@ -12,6 +12,9 @@ const selectedDateText = document.getElementById("selectedDateText");
 // 상태별 필터 버튼들을 가져온다.
 const filterButtons = document.querySelectorAll(".filter-button");
 
+// 로컬스토리지에 Todo 데이터를 저장할 때 사용할 key
+const TODO_STORAGE_KEY = "vanillaTodoAppTodos";
+
 // Todo 데이터를 저장할 배열
 let todos = [];
 
@@ -41,6 +44,36 @@ function formatDateText(date) {
   });
 
   return dateTextFormatter.format(date);
+}
+
+// 로컬스토리지에 Todo 배열을 JSON 문자열로 저장하는 함수
+function saveTodosToLocalStorage() {
+  localStorage.setItem(TODO_STORAGE_KEY, JSON.stringify(todos));
+}
+
+// 로컬스토리지에서 Todo 데이터를 불러오는 함수
+function loadTodosFromLocalStorage() {
+  const savedTodos = localStorage.getItem(TODO_STORAGE_KEY);
+
+  // 저장된 데이터가 없으면 빈 배열을 사용한다.
+  if (savedTodos === null) {
+    todos = [];
+    return;
+  }
+
+  try {
+    const parsedTodos = JSON.parse(savedTodos);
+
+    // 불러온 값이 배열일 때만 todos에 저장한다.
+    if (Array.isArray(parsedTodos)) {
+      todos = parsedTodos;
+    } else {
+      todos = [];
+    }
+  } catch (error) {
+    // JSON 형식이 잘못된 경우 앱이 멈추지 않도록 빈 배열로 초기화한다.
+    todos = [];
+  }
 }
 
 // 선택된 날짜 표시 영역을 갱신하는 함수
@@ -163,6 +196,10 @@ function addTodo(todoText) {
   };
 
   todos.push(newTodo);
+
+  // Todo 추가 후 로컬스토리지에 저장한다.
+  saveTodosToLocalStorage();
+
   renderTodos();
 }
 
@@ -192,6 +229,10 @@ function editTodo(todoId) {
   }
 
   targetTodo.text = trimmedEditedText;
+
+  // Todo 수정 후 로컬스토리지에 저장한다.
+  saveTodosToLocalStorage();
+
   showMessage("");
   renderTodos();
 }
@@ -209,6 +250,9 @@ function toggleTodoCompletion(todoId) {
     return todo;
   });
 
+  // Todo 완료 상태 변경 후 로컬스토리지에 저장한다.
+  saveTodosToLocalStorage();
+
   renderTodos();
 }
 
@@ -217,6 +261,9 @@ function deleteTodo(todoId) {
   todos = todos.filter(function (todo) {
     return todo.id !== todoId;
   });
+
+  // Todo 삭제 후 로컬스토리지에 저장한다.
+  saveTodosToLocalStorage();
 
   renderTodos();
 }
@@ -276,5 +323,8 @@ nextDateButton.addEventListener("click", function () {
   moveSelectedDate(1);
 });
 
-// 초기 화면을 렌더링한다.
+// 페이지가 처음 열릴 때 로컬스토리지에서 Todo 데이터를 불러온다.
+loadTodosFromLocalStorage();
+
+// 불러온 Todo 데이터를 기준으로 초기 화면을 렌더링한다.
 renderTodos();
