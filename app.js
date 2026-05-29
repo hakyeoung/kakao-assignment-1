@@ -1,0 +1,154 @@
+// Todo 입력 폼, 입력창, 메시지, 목록 요소를 가져온다.
+const todoForm = document.getElementById("todoForm");
+const todoInput = document.getElementById("todoInput");
+const messageText = document.getElementById("messageText");
+const todoList = document.getElementById("todoList");
+
+// Todo 데이터를 저장할 배열
+let todos = [];
+
+// Todo를 화면에 다시 그리는 함수
+function renderTodos() {
+  // 기존 목록을 비운 뒤 현재 todos 배열 기준으로 다시 만든다.
+  todoList.innerHTML = "";
+
+  todos.forEach(function (todo) {
+    const todoItem = document.createElement("li");
+    todoItem.className = "todo-item";
+
+    const todoText = document.createElement("span");
+    todoText.className = "todo-text";
+    todoText.textContent = todo.text;
+
+    // 완료 상태라면 취소선 스타일을 적용한다.
+    if (todo.isCompleted) {
+      todoText.classList.add("completed");
+    }
+
+    const buttonContainer = document.createElement("div");
+    buttonContainer.className = "todo-actions";
+
+    const editButton = document.createElement("button");
+    editButton.className = "action-button";
+    editButton.type = "button";
+    editButton.textContent = "수정";
+    editButton.addEventListener("click", function () {
+      editTodo(todo.id);
+    });
+
+    const completeButton = document.createElement("button");
+    completeButton.className = "action-button";
+    completeButton.type = "button";
+    completeButton.textContent = todo.isCompleted ? "취소" : "완료";
+    completeButton.addEventListener("click", function () {
+      toggleTodoCompletion(todo.id);
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "action-button delete-button";
+    deleteButton.type = "button";
+    deleteButton.textContent = "삭제";
+    deleteButton.addEventListener("click", function () {
+      deleteTodo(todo.id);
+    });
+
+    buttonContainer.append(editButton, completeButton, deleteButton);
+    todoItem.append(todoText, buttonContainer);
+    todoList.appendChild(todoItem);
+  });
+}
+
+// 안내 메시지를 표시하는 함수
+function showMessage(message) {
+  messageText.textContent = message;
+}
+
+// Todo를 생성하는 함수
+function addTodo(todoText) {
+  const newTodo = {
+    id: Date.now(),
+    text: todoText,
+    isCompleted: false,
+  };
+
+  todos.push(newTodo);
+  renderTodos();
+}
+
+// Todo를 수정하는 함수
+function editTodo(todoId) {
+  const targetTodo = todos.find(function (todo) {
+    return todo.id === todoId;
+  });
+
+  if (!targetTodo) {
+    return;
+  }
+
+  const editedText = prompt("수정할 내용을 입력하세요.", targetTodo.text);
+
+  // prompt에서 취소를 누른 경우 수정하지 않는다.
+  if (editedText === null) {
+    return;
+  }
+
+  const trimmedEditedText = editedText.trim();
+
+  // 수정값이 비어있으면 안내 메시지를 표시하고 수정하지 않는다.
+  if (trimmedEditedText === "") {
+    showMessage("수정할 내용을 입력해주세요.");
+    return;
+  }
+
+  targetTodo.text = trimmedEditedText;
+  showMessage("");
+  renderTodos();
+}
+
+// Todo 완료 상태를 변경하는 함수
+function toggleTodoCompletion(todoId) {
+  todos = todos.map(function (todo) {
+    if (todo.id === todoId) {
+      return {
+        ...todo,
+        isCompleted: !todo.isCompleted,
+      };
+    }
+
+    return todo;
+  });
+
+  renderTodos();
+}
+
+// Todo를 삭제하는 함수
+function deleteTodo(todoId) {
+  todos = todos.filter(function (todo) {
+    return todo.id !== todoId;
+  });
+
+  renderTodos();
+}
+
+// 폼 제출 시 Todo를 추가한다.
+todoForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  const todoText = todoInput.value.trim();
+
+  // 입력값이 비어있으면 Todo를 생성하지 않고 안내 메시지를 보여준다.
+  if (todoText === "") {
+    showMessage("할 일을 입력해주세요.");
+    return;
+  }
+
+  addTodo(todoText);
+
+  // 추가 후 입력창과 안내 메시지를 초기화한다.
+  todoInput.value = "";
+  showMessage("");
+  todoInput.focus();
+});
+
+// 초기 화면을 렌더링한다.
+renderTodos();
