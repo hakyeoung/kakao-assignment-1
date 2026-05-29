@@ -33,7 +33,7 @@ body {
 
 /* 상단 제목 영역 */
 .app-header {
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .app-header h1 {
@@ -45,6 +45,53 @@ body {
 .app-header p {
   color: #777;
   font-size: 15px;
+}
+
+/* 날짜 이동 영역 */
+.date-navigation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #f2edff;
+}
+
+/* 이전 / 다음 날짜 버튼 */
+.date-button {
+  height: 42px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #672be0;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.date-button:hover {
+  background: #e8ddff;
+}
+
+/* 선택된 날짜 표시 박스 */
+.selected-date-box {
+  flex: 1;
+  text-align: center;
+}
+
+.date-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #777;
+  font-size: 12px;
+}
+
+.selected-date-text {
+  display: block;
+  color: #672be0;
+  font-size: 18px;
 }
 
 /* 입력창과 추가 버튼 영역 */
@@ -193,6 +240,18 @@ body {
 @media (max-width: 520px) {
   .todo-card {
     padding: 24px;
+  }
+
+  .date-navigation {
+    gap: 8px;
+  }
+
+  .date-button {
+    padding: 0 10px;
+  }
+
+  .selected-date-text {
+    font-size: 16px;
   }
 
   .todo-form {

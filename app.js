@@ -4,6 +4,11 @@ const todoInput = document.getElementById("todoInput");
 const messageText = document.getElementById("messageText");
 const todoList = document.getElementById("todoList");
 
+// 날짜 이동 버튼과 선택된 날짜 표시 요소를 가져온다.
+const previousDateButton = document.getElementById("previousDateButton");
+const nextDateButton = document.getElementById("nextDateButton");
+const selectedDateText = document.getElementById("selectedDateText");
+
 // 상태별 필터 버튼들을 가져온다.
 const filterButtons = document.querySelectorAll(".filter-button");
 
@@ -14,21 +19,61 @@ let todos = [];
 // all: 전체, active: 진행 중, completed: 완료
 let currentFilter = "all";
 
+// 현재 선택된 날짜를 저장한다.
+let selectedDate = new Date();
+
+// 날짜 객체를 YYYY-MM-DD 형식의 문자열로 변환하는 함수
+function formatDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+// 화면에 표시할 날짜 문구를 만드는 함수
+function formatDateText(date) {
+  const dateTextFormatter = new Intl.DateTimeFormat("ko-KR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    weekday: "long",
+  });
+
+  return dateTextFormatter.format(date);
+}
+
+// 선택된 날짜 표시 영역을 갱신하는 함수
+function updateSelectedDateText() {
+  selectedDateText.textContent = formatDateText(selectedDate);
+}
+
+// 선택된 날짜를 기준으로 Todo를 필터링하는 함수
+function getTodosBySelectedDate() {
+  const selectedDateKey = formatDateKey(selectedDate);
+
+  return todos.filter(function (todo) {
+    return todo.date === selectedDateKey;
+  });
+}
+
 // 현재 필터 상태에 맞는 Todo만 반환하는 함수
 function getFilteredTodos() {
+  const todosBySelectedDate = getTodosBySelectedDate();
+
   if (currentFilter === "active") {
-    return todos.filter(function (todo) {
+    return todosBySelectedDate.filter(function (todo) {
       return !todo.isCompleted;
     });
   }
 
   if (currentFilter === "completed") {
-    return todos.filter(function (todo) {
+    return todosBySelectedDate.filter(function (todo) {
       return todo.isCompleted;
     });
   }
 
-  return todos;
+  return todosBySelectedDate;
 }
 
 // 현재 선택된 필터 버튼에 active 클래스를 적용하는 함수
@@ -46,7 +91,7 @@ function updateActiveFilterButton() {
 
 // Todo를 화면에 다시 그리는 함수
 function renderTodos() {
-  // 기존 목록을 비운 뒤 현재 필터에 맞는 Todo 기준으로 다시 만든다.
+  // 기존 목록을 비운 뒤 현재 날짜와 필터에 맞는 Todo 기준으로 다시 만든다.
   todoList.innerHTML = "";
 
   const filteredTodos = getFilteredTodos();
@@ -96,7 +141,8 @@ function renderTodos() {
     todoList.appendChild(todoItem);
   });
 
-  // 화면을 다시 그릴 때 현재 필터 버튼 스타일도 함께 갱신한다.
+  // 화면을 다시 그릴 때 날짜와 필터 버튼 스타일도 함께 갱신한다.
+  updateSelectedDateText();
   updateActiveFilterButton();
 }
 
@@ -111,6 +157,9 @@ function addTodo(todoText) {
     id: Date.now(),
     text: todoText,
     isCompleted: false,
+
+    // Todo가 생성될 때 현재 선택된 날짜를 함께 저장한다.
+    date: formatDateKey(selectedDate),
   };
 
   todos.push(newTodo);
@@ -178,6 +227,17 @@ function changeTodoFilter(selectedFilter) {
   renderTodos();
 }
 
+// 선택된 날짜를 하루 이전 또는 이후로 이동하는 함수
+function moveSelectedDate(dayAmount) {
+  const nextSelectedDate = new Date(selectedDate);
+
+  nextSelectedDate.setDate(selectedDate.getDate() + dayAmount);
+  selectedDate = nextSelectedDate;
+
+  showMessage("");
+  renderTodos();
+}
+
 // 폼 제출 시 Todo를 추가한다.
 todoForm.addEventListener("submit", function (event) {
   event.preventDefault();
@@ -204,6 +264,16 @@ filterButtons.forEach(function (button) {
     const selectedFilter = button.dataset.filter;
     changeTodoFilter(selectedFilter);
   });
+});
+
+// 이전 버튼을 클릭하면 선택된 날짜를 하루 전으로 이동한다.
+previousDateButton.addEventListener("click", function () {
+  moveSelectedDate(-1);
+});
+
+// 다음 버튼을 클릭하면 선택된 날짜를 하루 뒤로 이동한다.
+nextDateButton.addEventListener("click", function () {
+  moveSelectedDate(1);
 });
 
 // 초기 화면을 렌더링한다.

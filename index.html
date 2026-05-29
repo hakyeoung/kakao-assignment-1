@@ -14,6 +14,21 @@
           <p>오늘 할 일을 간단하게 정리해보세요.</p>
         </header>
 
+        <section class="date-navigation" aria-label="날짜 이동">
+          <button id="previousDateButton" class="date-button" type="button">
+            이전
+          </button>
+
+          <div class="selected-date-box">
+            <span class="date-label">선택된 날짜</span>
+            <strong id="selectedDateText" class="selected-date-text"></strong>
+          </div>
+
+          <button id="nextDateButton" class="date-button" type="button">
+            다음
+          </button>
+        </section>
+
         <form id="todoForm" class="todo-form">
           <input
             id="todoInput"
@@ -28,28 +43,13 @@
         <p id="messageText" class="message-text"></p>
 
         <div class="filter-tabs" aria-label="Todo 상태 필터">
-          <button
-            id="allFilterButton"
-            class="filter-button active"
-            type="button"
-            data-filter="all"
-          >
+          <button class="filter-button active" type="button" data-filter="all">
             전체
           </button>
-          <button
-            id="activeFilterButton"
-            class="filter-button"
-            type="button"
-            data-filter="active"
-          >
+          <button class="filter-button" type="button" data-filter="active">
             진행 중
           </button>
-          <button
-            id="completedFilterButton"
-            class="filter-button"
-            type="button"
-            data-filter="completed"
-          >
+          <button class="filter-button" type="button" data-filter="completed">
             완료
           </button>
         </div>
