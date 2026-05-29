@@ -4,10 +4,11 @@ const todoInput = document.getElementById("todoInput");
 const messageText = document.getElementById("messageText");
 const todoList = document.getElementById("todoList");
 
-// 날짜 이동 버튼과 선택된 날짜 표시 요소를 가져온다.
-const previousDateButton = document.getElementById("previousDateButton");
-const nextDateButton = document.getElementById("nextDateButton");
+// 주간 이동 버튼과 선택된 날짜 표시 요소를 가져온다.
+const previousWeekButton = document.getElementById("previousWeekButton");
+const nextWeekButton = document.getElementById("nextWeekButton");
 const selectedDateText = document.getElementById("selectedDateText");
+const weekDateList = document.getElementById("weekDateList");
 
 // 상태별 필터 버튼들을 가져온다.
 const filterButtons = document.querySelectorAll(".filter-button");
@@ -79,6 +80,96 @@ function loadTodosFromLocalStorage() {
 // 선택된 날짜 표시 영역을 갱신하는 함수
 function updateSelectedDateText() {
   selectedDateText.textContent = formatDateText(selectedDate);
+}
+
+// 현재 선택된 날짜가 포함된 주의 월요일 날짜를 구하는 함수
+function getMondayOfSelectedWeek() {
+  const monday = new Date(selectedDate);
+  const dayOfWeek = monday.getDay();
+
+  // getDay(): 일요일 0, 월요일 1, ..., 토요일 6
+  // 월요일부터 시작하기 위해 일요일은 6일 전, 나머지는 dayOfWeek - 1일 전으로 계산한다.
+  const daysFromMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+
+  monday.setDate(monday.getDate() - daysFromMonday);
+
+  return monday;
+}
+
+// 선택된 주의 월요일부터 일요일까지 날짜 배열을 만드는 함수
+function getDatesOfSelectedWeek() {
+  const monday = getMondayOfSelectedWeek();
+  const weekDates = [];
+
+  for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + dayIndex);
+    weekDates.push(date);
+  }
+
+  return weekDates;
+}
+
+// 특정 날짜에 해당하는 Todo 개수를 구하는 함수
+function getTodoCountByDate(date) {
+  const dateKey = formatDateKey(date);
+
+  return todos.filter(function (todo) {
+    return todo.date === dateKey;
+  }).length;
+}
+
+// 주간 날짜 버튼들을 화면에 그리는 함수
+function renderWeekDates() {
+  const weekDates = getDatesOfSelectedWeek();
+  const todayKey = formatDateKey(new Date());
+  const selectedDateKey = formatDateKey(selectedDate);
+
+  weekDateList.innerHTML = "";
+
+  weekDates.forEach(function (date) {
+    const dateKey = formatDateKey(date);
+    const todoCount = getTodoCountByDate(date);
+
+    const weekDateButton = document.createElement("button");
+    weekDateButton.className = "week-date-button";
+    weekDateButton.type = "button";
+
+    // 오늘 날짜라면 today 클래스를 추가해서 시각적으로 구분한다.
+    if (dateKey === todayKey) {
+      weekDateButton.classList.add("today");
+    }
+
+    // 현재 선택된 날짜라면 selected 클래스를 추가한다.
+    if (dateKey === selectedDateKey) {
+      weekDateButton.classList.add("selected");
+    }
+
+    const weekdayText = document.createElement("span");
+    weekdayText.className = "weekday-text";
+    weekdayText.textContent = ["월", "화", "수", "목", "금", "토", "일"][
+      weekDates.indexOf(date)
+    ];
+
+    const dayNumberText = document.createElement("strong");
+    dayNumberText.className = "day-number-text";
+    dayNumberText.textContent = date.getDate();
+
+    const todoCountText = document.createElement("span");
+    todoCountText.className = "todo-count-text";
+    todoCountText.textContent = `${todoCount}개`;
+
+    weekDateButton.append(weekdayText, dayNumberText, todoCountText);
+
+    // 날짜를 클릭하면 해당 날짜를 선택하고 목록을 다시 렌더링한다.
+    weekDateButton.addEventListener("click", function () {
+      selectedDate = new Date(date);
+      showMessage("");
+      renderTodos();
+    });
+
+    weekDateList.appendChild(weekDateButton);
+  });
 }
 
 // 선택된 날짜를 기준으로 Todo를 필터링하는 함수
@@ -174,8 +265,9 @@ function renderTodos() {
     todoList.appendChild(todoItem);
   });
 
-  // 화면을 다시 그릴 때 날짜와 필터 버튼 스타일도 함께 갱신한다.
+  // 화면을 다시 그릴 때 날짜, 주간 뷰, 필터 버튼 스타일도 함께 갱신한다.
   updateSelectedDateText();
+  renderWeekDates();
   updateActiveFilterButton();
 }
 
@@ -274,11 +366,12 @@ function changeTodoFilter(selectedFilter) {
   renderTodos();
 }
 
-// 선택된 날짜를 하루 이전 또는 이후로 이동하는 함수
-function moveSelectedDate(dayAmount) {
+// 선택된 날짜를 기준으로 이전 주 또는 다음 주로 이동하는 함수
+function moveSelectedWeek(weekAmount) {
   const nextSelectedDate = new Date(selectedDate);
 
-  nextSelectedDate.setDate(selectedDate.getDate() + dayAmount);
+  // 1주일은 7일이므로 weekAmount에 7을 곱해서 날짜를 이동한다.
+  nextSelectedDate.setDate(selectedDate.getDate() + weekAmount * 7);
   selectedDate = nextSelectedDate;
 
   showMessage("");
@@ -313,14 +406,14 @@ filterButtons.forEach(function (button) {
   });
 });
 
-// 이전 버튼을 클릭하면 선택된 날짜를 하루 전으로 이동한다.
-previousDateButton.addEventListener("click", function () {
-  moveSelectedDate(-1);
+// 이전 주 버튼을 클릭하면 선택된 날짜를 7일 전으로 이동한다.
+previousWeekButton.addEventListener("click", function () {
+  moveSelectedWeek(-1);
 });
 
-// 다음 버튼을 클릭하면 선택된 날짜를 하루 뒤로 이동한다.
-nextDateButton.addEventListener("click", function () {
-  moveSelectedDate(1);
+// 다음 주 버튼을 클릭하면 선택된 날짜를 7일 뒤로 이동한다.
+nextWeekButton.addEventListener("click", function () {
+  moveSelectedWeek(1);
 });
 
 // 페이지가 처음 열릴 때 로컬스토리지에서 Todo 데이터를 불러온다.

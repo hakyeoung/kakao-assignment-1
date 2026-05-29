@@ -14,19 +14,23 @@
           <p>오늘 할 일을 간단하게 정리해보세요.</p>
         </header>
 
-        <section class="date-navigation" aria-label="날짜 이동">
-          <button id="previousDateButton" class="date-button" type="button">
-            이전
-          </button>
+        <section class="week-view" aria-label="주간 Todo 보기">
+          <div class="week-navigation">
+            <button id="previousWeekButton" class="week-button" type="button">
+              이전 주
+            </button>
 
-          <div class="selected-date-box">
-            <span class="date-label">선택된 날짜</span>
-            <strong id="selectedDateText" class="selected-date-text"></strong>
+            <div class="selected-date-box">
+              <span class="date-label">선택된 날짜</span>
+              <strong id="selectedDateText" class="selected-date-text"></strong>
+            </div>
+
+            <button id="nextWeekButton" class="week-button" type="button">
+              다음 주
+            </button>
           </div>
 
-          <button id="nextDateButton" class="date-button" type="button">
-            다음
-          </button>
+          <div id="weekDateList" class="week-date-list"></div>
         </section>
 
         <form id="todoForm" class="todo-form">
