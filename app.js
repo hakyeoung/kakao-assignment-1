@@ -29,6 +29,8 @@ let selectedDate = new Date();
 // 날짜 객체를 YYYY-MM-DD 형식의 문자열로 변환하는 함수
 function formatDateKey(date) {
   const year = date.getFullYear();
+  // js는 월이 0부터 시작하기 때문에 date.getMonth() + 1이 필요하다.
+  // padStart는 문자열 길이 지정, 부족할 경우 채울 문자를 지정해주는 메소드 6이 06이 된다.
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
 
@@ -37,18 +39,26 @@ function formatDateKey(date) {
 
 // 화면에 표시할 날짜 문구를 만드는 함수
 function formatDateText(date) {
+  // Intl.DateTimeFormat은 날짜/시간을 지역 형식에 맞는 문자열로 변환해줌
+  // 영어권은 May 29, 2026, Friday
+  // 한국어는 2026년 5월 29일 금요일
   const dateTextFormatter = new Intl.DateTimeFormat("ko-KR", {
     year: "numeric",
     month: "long",
     day: "numeric",
     weekday: "long",
   });
+  // year는 numeric, 2-digit이 있는데 각각 2026년, 26년 으로 출력해줌
+  // month는 numeric, 2-digit, long이 있는데 각각 5월, 05월, 5월로 출력해줌(en_US라면 다른 결과가 나온다)
+  // weekday는 long, short, narrow가 있는데 각각 금요일, 금, 금으로 출력해줌
 
+  //dateTextFormatter.format은 date 변수를 문자열로 변환해주는 것
   return dateTextFormatter.format(date);
 }
 
 // 로컬스토리지에 Todo 배열을 JSON 문자열로 저장하는 함수
 function saveTodosToLocalStorage() {
+  // 로컬스토리지는 문자열 형식의 저장만 허용하기에 배열 자체를 문자열로 전환해 로컬스토리지에 저장해야 함
   localStorage.setItem(TODO_STORAGE_KEY, JSON.stringify(todos));
 }
 
@@ -62,6 +72,8 @@ function loadTodosFromLocalStorage() {
     return;
   }
 
+  // 사용자가 개발자 도구에서 로컬스토리지를 직접 수정하는 경우를 대비한 코드 간단한 프로젝트이기에 이 예외 처리는 불필요하다고 판단해 주석처리
+  /*
   try {
     const parsedTodos = JSON.parse(savedTodos);
 
@@ -74,7 +86,7 @@ function loadTodosFromLocalStorage() {
   } catch (error) {
     // JSON 형식이 잘못된 경우 앱이 멈추지 않도록 빈 배열로 초기화한다.
     todos = [];
-  }
+  }*/
 }
 
 // 선택된 날짜 표시 영역을 갱신하는 함수
@@ -114,6 +126,7 @@ function getDatesOfSelectedWeek() {
 function getTodoCountByDate(date) {
   const dateKey = formatDateKey(date);
 
+  // filter 메소드는 todo 배열에서 date 값이 dateKey인 원소들을 찾아 배열 형식으로 리턴해줌
   return todos.filter(function (todo) {
     return todo.date === dateKey;
   }).length;
@@ -203,11 +216,16 @@ function getFilteredTodos() {
 // 현재 선택된 필터 버튼에 active 클래스를 적용하는 함수
 function updateActiveFilterButton() {
   filterButtons.forEach(function (button) {
+    // html에서는 data-이름 형식으로 사용자 정의 속성을 추가할 수 있음
+    // dataset은 data-이름 형식인 요소를 찾는 것 dataset.filter라는 건 data-filter 속성의 값을 찾는 것
+    // data-filter 속성이 없다면 undefined가 리턴되고 밑에 있는 if문에서 걸러짐
     const buttonFilter = button.dataset.filter;
 
     if (buttonFilter === currentFilter) {
+      // 현재 필터에 해당한다면 active 클래스를 추가
       button.classList.add("active");
     } else {
+      // 해당하지 않는다면 active 클래스를 제거
       button.classList.remove("active");
     }
   });
@@ -312,6 +330,7 @@ function editTodo(todoId) {
     return;
   }
 
+  // 양 옆 공백을 제거해 오류 예방
   const trimmedEditedText = editedText.trim();
 
   // 수정값이 비어있으면 안내 메시지를 표시하고 수정하지 않는다.
@@ -331,11 +350,12 @@ function editTodo(todoId) {
 
 // Todo 완료 상태를 변경하는 함수
 function toggleTodoCompletion(todoId) {
+  // map 메소드는 파이썬처럼 배열 내부에 있는 모든 요소들에게 함수를 적용하는 역할
   todos = todos.map(function (todo) {
     if (todo.id === todoId) {
       return {
-        ...todo,
-        isCompleted: !todo.isCompleted,
+        ...todo, // todo 객체 내부의 속성을 복사하는 것
+        isCompleted: !todo.isCompleted, // 복사된 todo의 isCompleted를 수정
       };
     }
 
@@ -380,6 +400,7 @@ function moveSelectedWeek(weekAmount) {
 
 // 폼 제출 시 Todo를 추가한다.
 todoForm.addEventListener("submit", function (event) {
+  //
   event.preventDefault();
 
   const todoText = todoInput.value.trim();
