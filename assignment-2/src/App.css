@@ -75,6 +75,10 @@ input:focus-visible {
   padding: 10px 14px;
 }
 
+.date-actions {
+  margin-top: 16px;
+}
+
 .week-panel,
 .todo-panel {
   border-top: 1px solid #ebe7f5;

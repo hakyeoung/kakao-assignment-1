@@ -257,14 +257,6 @@ function App() {
           <p className="eyebrow">Date Todo</p>
           <h1>{formatDisplayDate(selectedDateKey)}</h1>
         </div>
-        <div className="date-actions">
-          {renderActionButtons(
-            DATE_MOVE_BUTTONS.map((buttonDefinition) => ({
-              ...buttonDefinition,
-              onClick: () => handleMoveSelectedDate(buttonDefinition.amount),
-            })),
-          )}
-        </div>
       </section>
 
       <section className="week-panel" aria-label="이번 주 날짜 목록">
@@ -296,6 +288,15 @@ function App() {
               </button>
             )
           })}
+        </div>
+
+        <div className="date-actions">
+          {renderActionButtons(
+            DATE_MOVE_BUTTONS.map((buttonDefinition) => ({
+              ...buttonDefinition,
+              onClick: () => handleMoveSelectedDate(buttonDefinition.amount),
+            })),
+          )}
         </div>
       </section>
 
@@ -340,7 +341,13 @@ function App() {
                   aria-label="Todo 수정 입력"
                 />
               ) : (
-                <span className={todo.isCompleted ? 'completed' : ''}>
+                <span
+                  className={
+                    todo.isCompleted && activeFilter !== 'completed'
+                      ? 'completed'
+                      : ''
+                  }
+                >
                   {todo.text}
                 </span>
               )}
