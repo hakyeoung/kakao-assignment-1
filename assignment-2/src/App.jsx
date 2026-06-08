@@ -8,6 +8,14 @@ const FILTER_OPTIONS = [
   { id: 'completed', label: '완료' },
 ]
 const WEEKDAY_LABELS = ['월', '화', '수', '목', '금', '토', '일']
+const DATE_MOVE_BUTTONS = [
+  { label: '이전', amount: -1 },
+  { label: '다음', amount: 1 },
+]
+const WEEK_MOVE_BUTTONS = [
+  { label: '이전 주차', amount: -1 },
+  { label: '다음 주차', amount: 1 },
+]
 
 const formatDateKey = (date) => {
   const year = date.getFullYear()
@@ -48,6 +56,16 @@ const formatDisplayDate = (dateKey) => {
 
 const getTodoCountByDate = (todoList, dateKey) => {
   return todoList.filter((todo) => todo.dateKey === dateKey).length
+}
+
+const getDateCardClassName = ({ isSelectedDate, isToday }) => {
+  return [
+    'date-card',
+    isSelectedDate ? 'selected' : '',
+    isToday ? 'today' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 
 // 새로고침 후에도 목록이 유지되도록 로컬 스토리지의 JSON 데이터를 복원합니다.
@@ -192,31 +210,71 @@ function App() {
     setCurrentWeekDate(date)
   }
 
+  // 버튼 정의 배열을 공통 렌더 함수에 넘겨 반복 JSX를 줄입니다.
+  const renderActionButtons = (buttonDefinitions) => {
+    return buttonDefinitions.map((buttonDefinition) => (
+      <button
+        type="button"
+        key={buttonDefinition.label}
+        onClick={buttonDefinition.onClick}
+      >
+        {buttonDefinition.label}
+      </button>
+    ))
+  }
+
+  // Todo 상태에 따라 필요한 버튼 정의만 만들어 액션 영역 렌더링을 단순하게 유지합니다.
+  const getTodoEditButtons = (todoId) => [
+    {
+      label: '저장',
+      onClick: () => handleSaveEdit(todoId),
+    },
+    {
+      label: '취소',
+      onClick: handleCancelEdit,
+    },
+  ]
+
+  const getTodoViewButtons = (todo) => [
+    {
+      label: '수정',
+      onClick: () => handleStartEdit(todo),
+    },
+    {
+      label: '완료',
+      onClick: () => handleToggleComplete(todo.id),
+    },
+    {
+      label: '삭제',
+      onClick: () => handleDeleteTodo(todo.id),
+    },
+  ]
+
   return (
     <main className="todo-app">
       <section className="app-header" aria-label="날짜 선택">
-        <div>
+        <div className="date-title">
           <p className="eyebrow">Date Todo</p>
           <h1>{formatDisplayDate(selectedDateKey)}</h1>
         </div>
         <div className="date-actions">
-          <button type="button" onClick={() => handleMoveSelectedDate(-1)}>
-            이전
-          </button>
-          <button type="button" onClick={() => handleMoveSelectedDate(1)}>
-            다음
-          </button>
+          {renderActionButtons(
+            DATE_MOVE_BUTTONS.map((buttonDefinition) => ({
+              ...buttonDefinition,
+              onClick: () => handleMoveSelectedDate(buttonDefinition.amount),
+            })),
+          )}
         </div>
       </section>
 
       <section className="week-panel" aria-label="이번 주 날짜 목록">
         <div className="week-actions">
-          <button type="button" onClick={() => handleMoveWeek(-1)}>
-            이전 주차
-          </button>
-          <button type="button" onClick={() => handleMoveWeek(1)}>
-            다음 주차
-          </button>
+          {renderActionButtons(
+            WEEK_MOVE_BUTTONS.map((buttonDefinition) => ({
+              ...buttonDefinition,
+              onClick: () => handleMoveWeek(buttonDefinition.amount),
+            })),
+          )}
         </div>
 
         <div className="week-grid">
@@ -228,9 +286,7 @@ function App() {
             return (
               <button
                 type="button"
-                className={`date-card${isSelectedDate ? ' selected' : ''}${
-                  isToday ? ' today' : ''
-                }`}
+                className={getDateCardClassName({ isSelectedDate, isToday })}
                 key={dateKey}
                 onClick={() => handleSelectDate(date)}
               >
@@ -291,29 +347,9 @@ function App() {
 
               <div className="todo-actions">
                 {editingTodoId === todo.id ? (
-                  <>
-                    <button type="button" onClick={() => handleSaveEdit(todo.id)}>
-                      저장
-                    </button>
-                    <button type="button" onClick={handleCancelEdit}>
-                      취소
-                    </button>
-                  </>
+                  renderActionButtons(getTodoEditButtons(todo.id))
                 ) : (
-                  <>
-                    <button type="button" onClick={() => handleStartEdit(todo)}>
-                      수정
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleComplete(todo.id)}
-                    >
-                      완료
-                    </button>
-                    <button type="button" onClick={() => handleDeleteTodo(todo.id)}>
-                      삭제
-                    </button>
-                  </>
+                  renderActionButtons(getTodoViewButtons(todo))
                 )}
               </div>
             </li>
