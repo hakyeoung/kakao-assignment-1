@@ -241,7 +241,7 @@ function App() {
       onClick: () => handleStartEdit(todo),
     },
     {
-      label: '완료',
+      label: todo.isCompleted ? '취소' : '완료',
       onClick: () => handleToggleComplete(todo.id),
     },
     {
