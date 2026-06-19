@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f6f4fb;
+  --foreground: #171717;
+  --primary: #672be0;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+a,
+input,
+textarea {
+  transition: border-color 160ms ease, box-shadow 160ms ease, color 160ms ease, background 160ms ease;
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.primary-button {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 12px 24px rgba(103, 43, 224, 0.22);
+}
+
+.primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.secondary-button {
+  border: 1px solid #ddd6fe;
+  color: var(--primary);
+}
+
+.danger-button {
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+.icon-button {
+  display: inline-flex;
+  height: 36px;
+  width: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #e4e4e7;
+  color: #3f3f46;
+}
+
+.date-button {
+  display: flex;
+  min-height: 88px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #ececf0;
+  background: #fafafa;
+  color: #52525b;
+}
+
+.date-button-selected {
+  border-color: var(--primary);
+  background: #f1ebff;
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.tab-button {
+  min-height: 40px;
+  flex: 1;
+  border-radius: 7px;
+  color: #71717a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tab-button-selected {
+  background: white;
+  color: var(--primary);
+  box-shadow: 0 6px 16px rgba(24, 24, 27, 0.08);
+}
+
+.todo-card,
+.form-panel {
+  border-radius: 8px;
+  border: 1px solid #e4e4e7;
+  background: white;
+  padding: 20px;
+  box-shadow: 0 18px 40px rgba(39, 39, 42, 0.06);
+}
+
+.form-panel {
+  margin-top: 24px;
+}
+
+.priority-badge,
+.status-pill {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.priority-badge {
+  background: #f1ebff;
+  color: var(--primary);
+}
+
+.status-active {
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.status-done {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.empty-message {
+  border-radius: 8px;
+  border: 1px dashed #c4b5fd;
+  background: rgba(255, 255, 255, 0.74);
+  padding: 28px;
+  text-align: center;
+  font-weight: 700;
+  color: #71717a;
+}
+
+.field-label {
+  margin-top: 18px;
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #3f3f46;
+}
+
+.text-input,
+.text-area {
+  margin-top: 8px;
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #d4d4d8;
+  background: #fafafa;
+  padding: 12px 14px;
+  color: #18181b;
+  outline: none;
+}
+
+.text-input:focus,
+.text-area:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(103, 43, 224, 0.14);
+}
+
+.radio-card {
+  display: flex;
+  min-height: 44px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #e4e4e7;
+  background: #fafafa;
+  font-weight: 800;
+  color: #52525b;
+}
+
+.radio-card-selected {
+  border-color: var(--primary);
+  background: #f1ebff;
+  color: var(--primary);
+}
